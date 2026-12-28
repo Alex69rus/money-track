@@ -768,6 +768,16 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     await page.evaluate(() => window.__qaTelegram.pressBack());
     await page.waitForSelector('[data-testid="tx-tags-page"]', { state: "hidden", timeout: 15000 });
 
+    await tagBadge.tap();
+    await page.waitForSelector('[data-testid="tx-tags-page"]', { timeout: 15000 });
+    for (const tag of ["commute", "qa", "travel", "mobile", "extra"]) {
+      await page.getByTestId("tx-tags-scroll")
+        .getByRole("button", { name: `Remove ${tag} tag`, exact: true })
+        .waitFor({ state: "visible" });
+    }
+    await page.evaluate(() => window.__qaTelegram.pressBack());
+    await page.waitForSelector('[data-testid="tx-tags-page"]', { state: "hidden", timeout: 15000 });
+
     await page.click('[data-testid="tx-mobile-edit-9001"]');
     await page.waitForSelector('[data-testid="tx-edit-page"]', { timeout: 15000 });
     await assertThemeSurface(page, '[data-testid="tx-edit-page"]', THEME_PALETTES[colorScheme].canvas, "Transaction editor canvas");

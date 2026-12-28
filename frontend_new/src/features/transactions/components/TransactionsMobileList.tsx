@@ -117,8 +117,14 @@ export const TransactionsMobileList = memo(function TransactionsMobileList({
                             {hasTags ? (
                               <div className="flex flex-wrap gap-1">
                                 {transaction.tags.slice(0, 3).map((tag) => (
-                                  <Badge className="rounded-md text-[10px]" key={`${transaction.id}-${tag}`} variant="secondary">
-                                    #{tag}
+                                  <Badge asChild className="pointer-events-auto rounded-md text-[10px]" key={`${transaction.id}-${tag}`} variant="secondary">
+                                    <button
+                                      aria-label={`#${tag}. Edit tags for transaction ${transaction.id}`}
+                                      onClick={() => onEditTags(transaction)}
+                                      type="button"
+                                    >
+                                      #{tag}
+                                    </button>
                                   </Badge>
                                 ))}
                                 {transaction.tags.length > 3 ? (
