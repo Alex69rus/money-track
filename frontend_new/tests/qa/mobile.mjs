@@ -11,6 +11,11 @@ const PROFILES = [
   { id: "iphone-se", width: 375, height: 667, safeAreaBottom: 0, safeAreaTop: 24 },
 ];
 const COLOR_SCHEMES = ["dark", "light"];
+const LONG_CATEGORY_NAME = "GroceriesAndHouseholdSuppliesForTheEntireFamilyIncludingBulkPurchasesAndPantryRestocks";
+const LONG_CATEGORY_PHRASE = "Transport and long-distance travel for work, family visits, and holidays";
+const LONG_TAG_NAME = "very-long-system-generated-filter-tag-that-must-never-overflow-the-phone-screen";
+const LONG_DRILLDOWN_TAG = "analytics-transaction-tag".repeat(40);
+const LONG_UNBROKEN_TEXT = "ReceiptConfirmationCode".repeat(8);
 const TELEGRAM_HOST_CONTROLS_MIN_TOP_PX = 96;
 const FOCUSED_FIELD_MAX_TOP_PX = 192;
 const THEME_PALETTES = {
@@ -31,7 +36,7 @@ function buildFixtures() {
   const categories = [
     {
       id: 401,
-      name: "Transport",
+      name: LONG_CATEGORY_PHRASE,
       type: "EXPENSE",
       color: "#3b82f6",
       icon: "directions_car",
@@ -51,7 +56,7 @@ function buildFixtures() {
     })),
     {
       id: 402,
-      name: "Groceries",
+      name: LONG_CATEGORY_NAME,
       type: "EXPENSE",
       color: "#22c55e",
       icon: null,
@@ -102,7 +107,7 @@ function buildFixtures() {
       amount: -128.35,
       note: "Mobile QA grocery payment with a deliberately long description",
       categoryId: 402,
-      tags: ["household"],
+      tags: ["household", LONG_TAG_NAME],
       currency: "AED",
       smsText: null,
       messageId: null,
@@ -148,7 +153,7 @@ async function installApiFixtures(page) {
     data: [
       {
         categoryId: 401,
-        categoryName: "Transport",
+        categoryName: LONG_CATEGORY_PHRASE,
         categoryIcon: "directions_car",
         categoryColor: "#3b82f6",
         amount: "12000.00",
@@ -157,7 +162,7 @@ async function installApiFixtures(page) {
       },
       {
         categoryId: 402,
-        categoryName: "Groceries",
+        categoryName: LONG_CATEGORY_NAME,
         categoryIcon: null,
         categoryColor: "#22c55e",
         amount: "128.35",
@@ -181,7 +186,7 @@ async function installApiFixtures(page) {
         share: 0.9894,
       },
       {
-        tag: "household",
+        tag: LONG_DRILLDOWN_TAG,
         amount: "128.35",
         transactionCount: 1,
         share: 0.0106,
@@ -214,12 +219,19 @@ async function installApiFixtures(page) {
         "extra",
         "household",
         ...Array.from({ length: 118 }, (_, index) => `mobile-qa-tag-${index + 1}`),
-        "very-long-system-generated-filter-tag-that-must-never-overflow-the-phone-screen",
+        LONG_TAG_NAME,
       ]),
     });
   });
   await page.route(/\/api\/transactions(?:\?.*)?$/, async (route) => {
     await route.fulfill({ contentType: "application/json", status: 200, body: JSON.stringify(transactionResponse) });
+  });
+  await page.route(/\/api\/transactions\/9002$/, async (route) => {
+    if (route.request().method() === "PUT") {
+      await route.fulfill({ status: 422, contentType: "text/plain", body: LONG_UNBROKEN_TEXT });
+      return;
+    }
+    await route.fallback();
   });
   await page.route(/\/api\/transactions\/summary(?:\?.*)?$/, async (route) => {
     await route.fulfill({ contentType: "application/json", status: 200, body: JSON.stringify(summaryResponse) });
@@ -251,7 +263,7 @@ async function installApiFixtures(page) {
         ].join("\n\n"),
         visual: {
           kind: "bar",
-          title: "Spending by category",
+          title: `Spending by category: ${LONG_CATEGORY_NAME}`,
           period: { fromDate: "2025-01-01", label: "2025 to 2026", toDate: "2026-12-31" },
           items: Array.from({ length: 20 }, (_, index) => ({
             label: `Category ${index + 1}`,
@@ -305,6 +317,16 @@ async function assertNoHorizontalOverflow(page, label) {
     throw new Error(
       `${label}: horizontal overflow (${result.scrollWidth}px > ${availableWidth}px): ${JSON.stringify(result.overflowingElements)}.`,
     );
+  }
+}
+
+async function assertPanelHasNoHorizontalOverflow(panel, label) {
+  const { clientWidth, scrollWidth } = await panel.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+  }));
+  if (scrollWidth > clientWidth + 1) {
+    throw new Error(`${label}: horizontal overflow (${scrollWidth}px > ${clientWidth}px).`);
   }
 }
 
@@ -640,6 +662,7 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     }
     await assertThemePalette(page, colorScheme);
     await assertNoHorizontalOverflow(page, "transactions");
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("tx-mobile-row-9002"), "transaction row with a long category");
     const customNavCount = await page.locator('[data-testid="app-shell-nav"]').count();
     if (customNavCount !== 1) {
       throw new Error("Telegram primary screens must render the persistent bottom navigation.");
@@ -689,9 +712,20 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     }
     await page.click('[data-testid="tx-filter-open-category"]');
     await page.waitForSelector('[data-testid="tx-category-page"]', { timeout: 15000 });
+    await page.getByRole("searchbox", { name: "Search categories" }).fill(LONG_CATEGORY_NAME);
     await assertNoHorizontalOverflow(page, "filter category selector");
-    await page.evaluate(() => window.__qaTelegram.pressBack());
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("tx-category-scroll"), "filter category choices");
+    await page.getByRole("button", { name: `Select category ${LONG_CATEGORY_NAME}`, exact: true }).click();
+    await page.getByRole("button", { name: "Confirm Selection" }).click();
     await page.waitForSelector('[data-testid="tx-category-page"]', { state: "hidden", timeout: 15000 });
+    const categoryFilter = page.getByTestId("tx-filter-open-category");
+    await categoryFilter.getByText(LONG_CATEGORY_NAME, { exact: true }).waitFor({ state: "visible" });
+    await assertNoHorizontalOverflow(page, "transactions with a long category filter");
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("app-shell-main"), "transactions with a long category filter");
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("transactions-filters-card"), "selected category filter");
+    await categoryFilter.scrollIntoViewIfNeeded();
+    await screenshot(page, profileDirectory, "long-category-filter");
+    await page.getByRole("button", { name: "Clear category filter" }).click();
 
     await page.click('[data-testid="tx-filter-open-tags"]');
     await page.waitForSelector('[data-testid="tx-tags-page"]', { timeout: 15000 });
@@ -700,6 +734,8 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     if ((await page.locator('[data-testid="tx-tags-add-from-search"]').count()) !== 0) {
       throw new Error("Transaction filter tag selector must not create unknown tags.");
     }
+    await page.getByRole("button", { name: `Add ${LONG_TAG_NAME} tag`, exact: true }).click();
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("tx-tags-page"), "filter picker with a long selected tag");
     await page.evaluate(() => window.__qaTelegram.pressBack());
     await page.waitForSelector('[data-testid="tx-tags-page"]', { state: "hidden", timeout: 15000 });
 
@@ -745,7 +781,7 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     }
 
     const emptyTagChip = page.locator('[data-testid="tx-mobile-row-9003"]').getByRole('button', { name: /No tags/i });
-    const tagBadge = page.locator('[data-testid="tx-mobile-row-9001"]').getByText('#commute', { exact: true });
+    const tagBadge = page.getByRole("button", { name: "#commute. Edit tags for transaction 9001", exact: true });
     const chipSize = await emptyTagChip.evaluate((element) => ({
       height: element.getBoundingClientRect().height,
       fontSize: getComputedStyle(element).fontSize,
@@ -778,32 +814,53 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     await page.evaluate(() => window.__qaTelegram.pressBack());
     await page.waitForSelector('[data-testid="tx-tags-page"]', { state: "hidden", timeout: 15000 });
 
+    await page.getByRole("button", { name: `#${LONG_TAG_NAME}. Edit tags for transaction 9002`, exact: true }).tap();
+    const longTagPicker = page.getByTestId("tx-tags-page");
+    const selectedLongTag = longTagPicker.getByRole("button", { name: `Remove ${LONG_TAG_NAME} tag`, exact: true }).first();
+    await selectedLongTag.waitFor({ state: "visible" });
+    await assertPanelHasNoHorizontalOverflow(longTagPicker, "quick tag picker with a long selected tag");
+    await selectedLongTag.tap();
+    await longTagPicker.getByRole("button", { name: `Add ${LONG_TAG_NAME} tag`, exact: true }).waitFor({ state: "visible" });
+    await page.getByRole("searchbox", { name: "Search tags" }).fill(LONG_UNBROKEN_TEXT);
+    const addTagButton = page.getByTestId("tx-tags-add-from-search");
+    await addTagButton.waitFor({ state: "visible" });
+    await assertPanelHasNoHorizontalOverflow(addTagButton, "add a long new tag");
+    await longTagPicker.getByTestId("tx-tags-update").click();
+    const updateError = longTagPicker.getByRole("alert");
+    await updateError.getByText(LONG_UNBROKEN_TEXT, { exact: true }).waitFor({ state: "visible" });
+    await assertPanelHasNoHorizontalOverflow(updateError, "tag update alert with an unbroken error message");
+    await page.evaluate(() => window.__qaTelegram.pressBack());
+    await longTagPicker.waitFor({ state: "hidden" });
+
     await page.click('[data-testid="tx-mobile-edit-9001"]');
     await page.waitForSelector('[data-testid="tx-edit-page"]', { timeout: 15000 });
     await assertThemeSurface(page, '[data-testid="tx-edit-page"]', THEME_PALETTES[colorScheme].canvas, "Transaction editor canvas");
     await assertBelowTelegramTopInset(page, '#transaction-edit-currency', "transaction editor");
     await assertNoHorizontalOverflow(page, "transaction editor");
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("tx-edit-scroll"), "transaction editor with a long category");
     await assertScrollable(page, '[data-testid="tx-edit-scroll"]', "transaction editor", false);
     await assertWithinViewport(page, '[data-testid="tx-edit-save"]', "transaction editor action");
     await assertTransactionAmountEditorFits(page, "transaction editor amount");
     await screenshot(page, profileDirectory, "transaction-editor-amount");
+    await page.getByTestId("tx-edit-open-category").scrollIntoViewIfNeeded();
+    await screenshot(page, profileDirectory, "long-category-editor");
     await page.locator('#transaction-edit-note').focus();
     const editorKeyboardViewportHeight = Math.max(420, profile.height - 320);
     await page.setViewportSize({ width: profile.width, height: editorKeyboardViewportHeight });
     await page.evaluate((viewportHeight) => {
       window.__qaTelegram.setViewport({ viewportHeight, viewportStableHeight: window.__qaTelegram.getState().viewportStableHeight });
     }, editorKeyboardViewportHeight);
-    await page.waitForTimeout(250);
-    const focusPosition = await page.locator('#transaction-edit-note').evaluate((element) => {
-      const scrollContainer = element.closest('[data-focus-scroll-container]');
-      return {
-        top: element.getBoundingClientRect().top,
-        scrollTop: scrollContainer?.scrollTop ?? 0,
-      };
-    });
-    if (focusPosition.scrollTop <= 0 || focusPosition.top > FOCUSED_FIELD_MAX_TOP_PX) {
-      throw new Error(`transaction editor focus positioning failed: ${JSON.stringify(focusPosition)}.`);
-    }
+    await page.waitForFunction((maxTop) => {
+      const note = document.getElementById("transaction-edit-note");
+      const scrollContainer = note?.closest("[data-focus-scroll-container]");
+      if (!note || !scrollContainer || document.activeElement !== note) {
+        return false;
+      }
+      const top = note.getBoundingClientRect().top;
+      return scrollContainer.scrollTop > 0 &&
+        top >= scrollContainer.getBoundingClientRect().top &&
+        top <= maxTop;
+    }, FOCUSED_FIELD_MAX_TOP_PX, { timeout: 2000 });
     await page.setViewportSize({ width: profile.width, height: profile.height });
     await page.evaluate((viewportHeight) => {
       window.__qaTelegram.setViewport({ viewportHeight, viewportStableHeight: viewportHeight });
@@ -820,7 +877,10 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     await assertNativeDateControlContained(page, "#analytics-from-date", "analytics from-date control");
     await assertNativeDateControlContained(page, "#analytics-to-date", "analytics to-date control");
     await assertDateFocusDoesNotMovePage(page, "#analytics-from-date", "analytics native date picker");
-    const analyticsToDateBeforeClear = await page.inputValue("#analytics-to-date");
+    const [analyticsFromDateBeforeClear, analyticsToDateBeforeClear] = await Promise.all([
+      page.inputValue("#analytics-from-date"),
+      page.inputValue("#analytics-to-date"),
+    ]);
     await page.click('[data-testid="analytics-from-date-clear"]');
     const [analyticsFromDateAfterClear, analyticsToDateAfterClear] = await Promise.all([
       page.inputValue("#analytics-from-date"),
@@ -831,8 +891,21 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
         `Analytics date clear action must only reset its own field: ${JSON.stringify({ analyticsFromDateAfterClear, analyticsToDateAfterClear, analyticsToDateBeforeClear })}.`,
       );
     }
-    await page.click('[data-testid="analytics-preset-current-month"]');
-    await page.waitForSelector('[data-testid="analytics-summary-card"]', { timeout: 30000 });
+    const analyticsRefreshes = ["summary", "by-categories", "by-tags", "by-months"].map((resource) =>
+      page.waitForResponse((response) => {
+        const { pathname, searchParams } = new URL(response.url());
+        return response.ok() &&
+          pathname === `/api/transactions/${resource}` &&
+          searchParams.get("fromDate") === analyticsFromDateBeforeClear &&
+          searchParams.get("toDate") === analyticsToDateBeforeClear;
+      }),
+    );
+    await Promise.all([...analyticsRefreshes, page.getByTestId("analytics-preset-current-month").click()]);
+    await Promise.all([
+      page.getByTestId("analytics-category-item-category-402").waitFor({ state: "visible" }),
+      page.getByTestId("analytics-tag-item-commute").waitFor({ state: "visible" }),
+      page.getByTestId("analytics-trend-summary-net").waitFor({ state: "visible" }),
+    ]);
     await page.evaluate(() => {
       const main = document.querySelector('[data-testid="app-shell-main"]');
       if (main instanceof HTMLElement) {
@@ -898,9 +971,12 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     await screenshot(page, profileDirectory, "analytics-trends");
     await screenshot(page, profileDirectory, "analytics");
 
-    await page.click('[data-testid^="analytics-category-item-"]');
+    await page.getByTestId("analytics-category-item-category-402").click();
     await page.waitForSelector('[data-testid="analytics-drilldown-page"]', { timeout: 15000 });
     await assertThemeSurface(page, '[data-testid="analytics-drilldown-page"]', THEME_PALETTES[colorScheme].canvas, "Analytics drilldown canvas");
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("analytics-drilldown-page").locator("header"), "analytics drilldown with a long title");
+    await page.getByTestId("analytics-drilldown-item-9002").waitFor({ state: "visible" });
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("analytics-drilldown-scroll"), "analytics drilldown with a long transaction tag");
     if (await page.locator('[data-testid="app-shell-nav"]').count()) {
       throw new Error("Analytics drilldown must hide primary navigation while Telegram BackButton is active.");
     }
@@ -931,8 +1007,9 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     await page.evaluate(() => window.__qaTelegram.pressBack());
     await page.waitForSelector('[data-testid="analytics-tag-breakdown-page"]', { state: "hidden", timeout: 15000 });
 
-    await page.click('[data-testid="analytics-tag-item-commute"]');
+    await page.getByRole("button").filter({ has: page.getByText(`#${LONG_DRILLDOWN_TAG}`, { exact: true }) }).click();
     await page.waitForSelector('[data-testid="analytics-drilldown-page"]', { timeout: 15000 });
+    await page.getByTestId("analytics-drilldown-edit-9001").waitFor({ state: "visible" });
     if (
       (await page.locator('[data-testid="analytics-drilldown-label"]').textContent())?.trim() !== "Spendings by Tag" ||
       (await page.locator('[data-testid^="analytics-drilldown-transaction-category-"]').count()) === 0
@@ -940,6 +1017,7 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
       throw new Error("Tag drilldown must use the shared category-aware transaction row.");
     }
     await assertNoHorizontalOverflow(page, "analytics tag drilldown");
+    await assertWithinViewport(page, '[data-testid="analytics-drilldown-edit-9001"]', "first transaction below a long tag title");
     await screenshot(page, profileDirectory, "analytics-tag-drilldown");
     await page.evaluate(() => window.__qaTelegram.pressBack());
     await page.waitForSelector('[data-testid="analytics-drilldown-page"]', { state: "hidden", timeout: 15000 });
@@ -975,9 +1053,12 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
     await page.waitForSelector('[data-testid="ai-chat-page"]', { timeout: 30000 });
     await assertThemePalette(page, colorScheme);
     await assertBelowTelegramTopInset(page, '[data-testid="ai-chat-page"]', "AI Chat primary page");
-    await page.fill('[data-testid="ai-chat-input"]', "mobile composition proof");
+    await page.fill('[data-testid="ai-chat-input"]', `mobile composition proof ${LONG_UNBROKEN_TEXT}`);
     await page.click('[data-testid="ai-chat-send"]');
     await page.getByText("Mobile QA answer: mobile composition proof", { exact: false }).waitFor({ state: "visible", timeout: 15000 });
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("ai-chat-message-user"), "AI Chat user message with an unbroken token");
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("ai-chat-message-assistant"), "AI Chat response with an unbroken token");
+    await assertPanelHasNoHorizontalOverflow(page.getByTestId("ai-chat-visual").locator('[data-slot="card-header"]'), "AI Chat visual with a long title");
     const aiChatLayoutStates = [
       { mode: "full-height", ...await assertAiChatFixedComposition(page, "AI Chat full-height viewport") },
     ];

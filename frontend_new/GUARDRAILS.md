@@ -39,6 +39,9 @@ Keep this file concise. Record only a rule that prevents a repeatable failure; k
 - Keep bounded previews separate from complete data used by route-backed exploration or drilldowns.
 - Keep category/tag quick actions above a card-wide edit action so nested controls do not trigger editing.
 - Prefer normal card-flow disclosures over hover-only or floating mobile UI.
+- Allow flex items that contain dynamic text to shrink with `min-w-0`. Use zero-minimum grid tracks such as `minmax(0, 1fr)`. Keep icons and compact actions `shrink-0` beside text.
+- Use `truncate` on constrained single-line previews and `wrap-anywhere` on text users need to read in full. Limit wrapping in fixed headers so the scrollable content remains reachable. Cap chips at `max-w-full` and truncate the label inside the chip so its actions stay visible.
+- Test long text with and without spaces on the smallest phone profile. Check `scrollWidth` on the affected panel as well as the document. Keep horizontal scrolling local to surfaces that need it, such as wide charts and tables.
 
 ## Tests and QA
 

@@ -17,6 +17,7 @@ This document applies the `shadcn` skill to `frontend_new`.
 - Use `gap-*`; do not use `space-x-*` or `space-y-*`.
 - Use `size-*` for equal width/height.
 - Use `truncate` for one-line clipping.
+- Apply the [dynamic text sizing rules](../GUARDRAILS.md#ui-and-data) to labels, chips, and free-form content.
 - Use `cn()` for conditional classes.
 - Do not manually set z-index on dialog/sheet/popover stacks.
 - Keep required composition:

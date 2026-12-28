@@ -66,7 +66,7 @@ export const TransactionsDesktopTable = memo(function TransactionsDesktopTable({
                 <TableCell>
                   <Button
                     aria-label={`Change category for transaction ${transaction.id}`}
-                    className="gap-2"
+                    className="max-w-52 justify-start gap-2"
                     data-testid={`tx-desktop-category-${transaction.id}`}
                     onClick={() => onEditCategory(transaction)}
                     size="sm"
@@ -87,16 +87,18 @@ export const TransactionsDesktopTable = memo(function TransactionsDesktopTable({
                         fallbackText="?"
                       />
                     </span>
-                    {transaction.category?.name || "Uncategorized"}
+                    <span className="truncate" title={transaction.category?.name}>
+                      {transaction.category?.name || "Uncategorized"}
+                    </span>
                   </Button>
                 </TableCell>
 
                 <TableCell>
                   {transaction.tags.length > 0 ? (
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex max-w-52 flex-wrap gap-1">
                       {transaction.tags.slice(0, 3).map((tag) => (
-                        <Badge key={String(transaction.id) + "-" + tag} variant="secondary">
-                          {tag}
+                        <Badge className="max-w-full" key={String(transaction.id) + "-" + tag} variant="secondary">
+                          <span className="truncate" title={tag}>{tag}</span>
                         </Badge>
                       ))}
                       {transaction.tags.length > 3 ? (

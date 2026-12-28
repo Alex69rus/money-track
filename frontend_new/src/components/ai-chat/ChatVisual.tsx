@@ -121,7 +121,7 @@ function toChartShare(value: ChatChartValue): number {
 function VisualCard({ children, period, title }: { children: ReactNode; period: string; title: string }): JSX.Element {
   return (
     <Card className="gap-0 overflow-hidden py-0" data-testid="ai-chat-visual">
-      <CardHeader className="gap-1 border-b py-4">
+      <CardHeader className="gap-1 border-b py-4 wrap-anywhere">
         <CardTitle className="text-base">{title}</CardTitle>
         <CardDescription>{period}</CardDescription>
       </CardHeader>
@@ -259,8 +259,8 @@ function PieVisual({ visual }: { visual: ChatPieVisual }): JSX.Element {
       <ul className="flex flex-col gap-1 text-sm" aria-label="Pie chart values">
         {visual.items.map((item) => (
           <li className="flex justify-between gap-3" key={item.label}>
-            <span>{item.label}</span>
-            <span className="text-muted-foreground">{item.share.display} · {item.value.display}</span>
+            <span className="wrap-anywhere">{item.label}</span>
+            <span className="text-right wrap-anywhere text-muted-foreground">{item.share.display} · {item.value.display}</span>
           </li>
         ))}
       </ul>

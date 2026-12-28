@@ -108,22 +108,22 @@ export const TransactionsMobileList = memo(function TransactionsMobileList({
                             </p>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                            <span>{formatTransactionTime(transaction.transactionDate)}</span>
-                            {transaction.category ? <span>• {transaction.category.name}</span> : null}
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <span className="shrink-0">{formatTransactionTime(transaction.transactionDate)}</span>
+                            {transaction.category ? <span className="min-w-0 truncate">• {transaction.category.name}</span> : null}
                           </div>
 
                           <div className="flex items-center gap-2">
                             {hasTags ? (
-                              <div className="flex flex-wrap gap-1">
+                              <div className="flex min-w-0 flex-wrap gap-1">
                                 {transaction.tags.slice(0, 3).map((tag) => (
-                                  <Badge asChild className="pointer-events-auto rounded-md text-[10px]" key={`${transaction.id}-${tag}`} variant="secondary">
+                                  <Badge asChild className="pointer-events-auto max-w-full rounded-md text-[10px]" key={`${transaction.id}-${tag}`} variant="secondary">
                                     <button
                                       aria-label={`#${tag}. Edit tags for transaction ${transaction.id}`}
                                       onClick={() => onEditTags(transaction)}
                                       type="button"
                                     >
-                                      #{tag}
+                                      <span className="truncate">#{tag}</span>
                                     </button>
                                   </Badge>
                                 ))}

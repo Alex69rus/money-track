@@ -276,7 +276,7 @@ export function TransactionCategorySelectorDialog({
                             fallbackClassName="text-base font-semibold"
                           />
                         </div>
-                        <span className="truncate text-[1.15rem] font-semibold tracking-tight">{group.parent.name}</span>
+                        <span className="min-w-0 text-[1.15rem] font-semibold wrap-anywhere tracking-tight">{group.parent.name}</span>
                       </button>
 
                       {hasChildren ? (
@@ -336,7 +336,7 @@ export function TransactionCategorySelectorDialog({
                                   fallbackClassName="text-xs font-semibold"
                                 />
                               </span>
-                              <span className="min-w-0 flex-1 truncate">{category.name}</span>
+                              <span className="min-w-0 flex-1 wrap-anywhere">{category.name}</span>
                               {isSelected ? <CheckCircle2Icon aria-hidden className="size-5 shrink-0" /> : null}
                             </button>
                           );

@@ -222,14 +222,14 @@ export function TransactionTagSelectorDialog({
               <div className="flex flex-wrap gap-2">
                 {selectedTags.map((tag) => (
                   <Badge
-                    className="h-10 rounded-full bg-[#2d8cff] px-4 text-base font-semibold text-white hover:bg-[#2d8cff]"
+                    className="h-10 max-w-full rounded-full bg-[#2d8cff] px-4 text-base font-semibold text-white hover:bg-[#2d8cff]"
                     key={tag}
                     variant="secondary"
                   >
                     <span className="truncate">{tag}</span>
                     <button
                       aria-label={`Remove ${tag} tag`}
-                      className="ml-2 rounded-full text-white/95 transition-opacity hover:opacity-80"
+                      className="ml-2 shrink-0 rounded-full text-white/95 transition-opacity hover:opacity-80"
                       onClick={() => toggleTag(tag)}
                       type="button"
                     >
@@ -268,7 +268,7 @@ export function TransactionTagSelectorDialog({
                 variant="outline"
               >
                 <PlusIcon aria-hidden data-icon="inline-start" />
-                Add "{search.trim()}"
+                <span className="truncate">Add "{search.trim()}"</span>
               </Button>
             ) : null}
           </div>
@@ -300,7 +300,7 @@ export function TransactionTagSelectorDialog({
                     type="button"
                   >
                     <span className={cn("text-[1.3rem] leading-none", isSelected ? "text-white" : "text-slate-400")}>#</span>
-                    <span className="max-w-52 truncate leading-none">{tag}</span>
+                    <span className="min-w-0 wrap-anywhere">{tag}</span>
                   </button>
                 );
               })}

@@ -47,8 +47,8 @@ describe("TransactionTagSelectorDialog", () => {
     fireEvent.change(screen.getByTestId("tx-tags-search"), {
       target: { value: "very-long-system-generated-filter-tag" },
     });
-    expect(screen.getByText("very-long-system-generated-filter-tag-that-must-not-overflow-the-phone-screen")).toHaveClass(
-      "truncate",
-    );
+    expect(screen.getByRole("button", {
+      name: "Add very-long-system-generated-filter-tag-that-must-not-overflow-the-phone-screen tag",
+    })).toBeVisible();
   });
 });

@@ -339,7 +339,7 @@ export function AiChatPage(): JSX.Element {
                     : "AI Chat response"
               }
               className={cn(
-                "flex max-w-[88%] flex-col gap-2 rounded-2xl px-3 py-2.5 text-sm",
+                "flex max-w-[88%] min-w-0 flex-col gap-2 rounded-2xl px-3 py-2.5 text-sm wrap-anywhere",
                 message.role === "user"
                   ? "ml-auto rounded-br-md bg-primary text-primary-foreground"
                   : "mr-auto max-w-full rounded-none px-1 py-2 text-foreground",
@@ -359,7 +359,7 @@ export function AiChatPage(): JSX.Element {
                   {message.role === "assistant" ? (
                     <div
                       className={cn(
-                        "min-w-0 wrap-anywhere [&>*+*]:mt-2 [&_p]:whitespace-pre-wrap",
+                        "[&>*+*]:mt-2 [&_p]:whitespace-pre-wrap",
                         "[&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold",
                         "[&_ol]:list-decimal [&_ul]:list-disc [&_:is(ol,ul)]:ps-5",
                         "[&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:text-xs",

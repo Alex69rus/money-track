@@ -154,7 +154,13 @@ function DrilldownContents({
         {summary.subjectIcon ? <span aria-hidden className="material-symbols-outlined text-[2rem] leading-none">{summary.subjectIcon}</span> : <CategoryIconGlyph category={summary.subjectCategory} className="material-symbols-outlined text-[2rem] leading-none" fallbackClassName="text-xl font-semibold" />}
       </div>
       <p className="mt-4 text-sm font-bold tracking-[0.1em] text-slate-400 uppercase" data-testid="analytics-drilldown-label">{summary.subjectLabel}</p>
-      <h1 className="mt-1 truncate text-[1.45rem] font-bold tracking-tight text-slate-100" data-testid="analytics-drilldown-subject">{summary.subjectName}</h1>
+      <h1
+        className="mt-1 line-clamp-3 max-w-full text-[1.45rem] font-bold wrap-anywhere tracking-tight text-slate-100"
+        data-testid="analytics-drilldown-subject"
+        title={summary.subjectName}
+      >
+        {summary.subjectName}
+      </h1>
       <p className="mt-2 whitespace-nowrap text-[clamp(2.1rem,10vw,3.4rem)] leading-none font-bold tracking-tight text-slate-50 tabular-nums" data-testid="analytics-drilldown-total">{formatDrilldownExpense(summary.subjectAmount, currency)}</p>
       <p className="mt-2 text-sm font-medium text-slate-500" data-testid="analytics-drilldown-range">{rangeLabel}</p>
     </header>
@@ -163,14 +169,31 @@ function DrilldownContents({
   const list = (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-1 pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-testid="analytics-drilldown-scroll">
       {loading ? <p className="px-2 py-8 text-center text-sm text-slate-400">Loading transactions…</p> : null}
-      {!loading && error ? <div className="flex flex-col items-center gap-3 px-2 py-8 text-center text-sm text-slate-400"><p>{error}</p><Button onClick={retryInitialLoad} size="sm" type="button" variant="outline">Retry</Button></div> : null}
+      {!loading && error ? <div className="flex flex-col items-center gap-3 px-2 py-8 text-center text-sm text-slate-400"><p className="max-w-full wrap-anywhere">{error}</p><Button onClick={retryInitialLoad} size="sm" type="button" variant="outline">Retry</Button></div> : null}
       {!loading && !error && transactions.length === 0 ? <p className="px-2 py-8 text-center text-sm text-slate-400">No transactions in this {summary.emptyLabel} for the selected range.</p> : null}
       {!loading && !error && transactions.length > 0 ? <div className="flex flex-col" data-testid="analytics-drilldown-list">
         {transactions.map((transaction, index) => <div key={transaction.id}>
           {index > 0 ? <Separator className="bg-[#1d2b42]" /> : null}
           <article className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-start gap-x-3 px-0 py-5" data-testid={`analytics-drilldown-item-${transaction.id}`}>
             <TransactionCategoryAffordance transaction={transaction} />
-            <div className="min-w-0"><p className="truncate text-[1.1rem] leading-tight font-semibold text-slate-100">{transactionTitle(transaction.note)}</p><p className="mt-1 truncate text-xs font-medium text-slate-500">{transaction.category?.name ?? "Uncategorized"}</p><div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2">{transaction.tags.map((tag) => <Badge className="rounded-full border-0 bg-[#102e57] px-2.5 py-1 text-[0.68rem] font-bold tracking-tight text-[#2d8cff] uppercase" data-testid={`analytics-drilldown-tag-${toTestIdSegment(tag)}`} key={`${transaction.id}-${tag}`} variant="secondary">#{tag}</Badge>)}<span aria-hidden className="size-1 shrink-0 rounded-full bg-[#32445e]" /><span className="whitespace-nowrap text-xs font-medium text-slate-500">{formatTransactionMeta(transaction.transactionDate)}</span></div></div>
+            <div className="min-w-0">
+              <p className="truncate text-[1.1rem] leading-tight font-semibold text-slate-100">{transactionTitle(transaction.note)}</p>
+              <p className="mt-1 truncate text-xs font-medium text-slate-500">{transaction.category?.name ?? "Uncategorized"}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {transaction.tags.map((tag) => (
+                  <Badge
+                    className="max-w-full rounded-full border-0 bg-[#102e57] px-2.5 py-1 text-[0.68rem] font-bold tracking-tight text-[#2d8cff] uppercase"
+                    data-testid={`analytics-drilldown-tag-${toTestIdSegment(tag)}`}
+                    key={`${transaction.id}-${tag}`}
+                    variant="secondary"
+                  >
+                    <span className="truncate">#{tag}</span>
+                  </Badge>
+                ))}
+                <span aria-hidden className="size-1 shrink-0 rounded-full bg-[#32445e]" />
+                <span className="text-xs font-medium wrap-anywhere text-slate-500">{formatTransactionMeta(transaction.transactionDate)}</span>
+              </div>
+            </div>
             <p className="shrink-0 whitespace-nowrap text-[1.1rem] leading-tight font-bold tracking-tight text-slate-100 tabular-nums">{formatSignedMoney(transaction.amount, transaction.currency || currency)}</p>
             {onEditTransaction ? <Button aria-label={`Edit transaction ${transaction.id}`} className="-mr-1 -mt-1 shrink-0 rounded-full text-slate-400 hover:bg-white/10 hover:text-slate-100" data-testid={`analytics-drilldown-edit-${transaction.id}`} onClick={() => onEditTransaction(transaction)} size="icon-sm" type="button" variant="ghost"><PencilIcon aria-hidden data-icon="inline-start" /></Button> : null}
           </article>

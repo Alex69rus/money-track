@@ -722,7 +722,7 @@ export function TransactionEditDialog({
 
             <button
               aria-label="Open category selector"
-              className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/6 px-4 py-3.5 text-left transition-colors hover:bg-white/12"
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/6 px-4 py-3.5 text-left transition-colors hover:bg-white/12"
               data-testid="tx-edit-open-category"
               onClick={() => {
                 if (presentation === "page" && onOpenCategoryPage) {
@@ -733,9 +733,9 @@ export function TransactionEditDialog({
               }}
               type="button"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <div
-                  className="flex size-11 items-center justify-center rounded-xl shadow-[0_10px_22px_rgba(45,140,255,0.28)]"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl shadow-[0_10px_22px_rgba(45,140,255,0.28)]"
                   style={{
                     backgroundColor: categoryPalette.backgroundColor,
                     color: categoryPalette.foregroundColor,
@@ -756,7 +756,7 @@ export function TransactionEditDialog({
                   <p className="truncate text-[1.625rem] font-semibold leading-tight text-slate-100">{selectedCategoryLabel}</p>
                 </div>
               </div>
-              <ChevronRightIcon aria-hidden className="size-5 text-slate-500" />
+              <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-slate-500" />
             </button>
 
             <button
@@ -816,7 +816,7 @@ export function TransactionEditDialog({
                       key={`${tag}-${index}`}
                     >
                       <span className="truncate">{tag}</span>
-                      <span aria-hidden className="text-base leading-none">
+                      <span aria-hidden className="shrink-0 text-base leading-none">
                         ×
                       </span>
                     </span>

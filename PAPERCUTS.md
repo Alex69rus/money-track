@@ -438,3 +438,35 @@ Running the mobile matrix for a chat change → the iPhone 15 Pro Max profile st
 ## 2026-11-20 22:12 — GPT-6
 
 Configuring Markdown HTML blocks → the parser reads the `micromarkExtensions` data key at runtime, but the renderer's public TypeScript types do not expose the parser augmentation. Keep the type assertion local to the extension hook and verify with both typecheck and browser QA.
+
+## 2026-12-28 19:12 — GPT-6
+
+Looking up shadcn component docs offline → npm could not resolve the uncached latest tag. Use the public registry with a writable task-local npm cache to run the documented CLI commands.
+
+## 2026-12-28 19:13 — GPT-6
+
+Measuring tag controls in mobile QA → after wrapping the visible label in a span, the text locator measured the label instead of the button. Measure and tap the button through its accessible name.
+
+## 2026-12-28 19:14 — GPT-6
+
+Checking Analytics after resetting its date range in mobile QA → the previous widgets could still match the visibility checks just before loading replaced them. Wait for the responses for the restored date range, then wait for its populated widgets before measuring the layout.
+
+## 2026-12-28 19:25 — GPT-6
+
+Replaying an editor screenshot in Playwright → the `No tags` text also matched the mounted transaction list behind the editor. Scope the check to the editor's tag control.
+
+## 2026-12-28 19:28 — GPT-6
+
+Installing Playwright WebKit for an iPhone layout check → the installer stalled while unpacking a fully downloaded ZIP under Node 26. Extract the version-matched archive with macOS `ditto` into a task-local browser cache.
+
+## 2026-12-28 19:29 — GPT-6
+
+Reusing a focused editor check in WebKit → the test transaction did not load with the mocked API on a separate loopback origin. Serve intercepted API responses on the frontend's origin for this data-only check.
+
+## 2026-12-28 19:34 — GPT-6
+
+Checking frontend and backend tag length rules → shell and JavaScript escaping left an invalid repetition token in the ripgrep pattern. Use `rg -F` for literal type annotations and prop names.
+
+## 2026-12-28 19:35 — GPT-6
+
+Measuring editor keyboard focus in mobile QA → the 250 ms sample could run during the smooth scroll scheduled after the viewport change. Wait for the focused field to reach the asserted position within a bounded time.

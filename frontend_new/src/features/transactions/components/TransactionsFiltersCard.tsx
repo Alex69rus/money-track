@@ -150,7 +150,7 @@ export function TransactionsFiltersCard({
           </Alert>
         ) : null}
 
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium" htmlFor="transactions-from-date">
@@ -211,7 +211,7 @@ export function TransactionsFiltersCard({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium">Category</p>
