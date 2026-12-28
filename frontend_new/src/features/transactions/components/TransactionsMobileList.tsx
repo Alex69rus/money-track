@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, TagsIcon } from "lucide-react";
 import { getCategoryIconPalette } from "@/components/category-color";
 import { CategoryIconGlyph } from "@/components/category-icon-glyph";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import {
   groupTransactionsByDay,
   isExpenseTransaction,
 } from "@/features/transactions/utils";
+import { cn } from "@/lib/utils";
 import type { Transaction } from "@/types/transactions";
 
 interface TransactionsMobileListProps {
@@ -53,6 +54,7 @@ export const TransactionsMobileList = memo(function TransactionsMobileList({
               <ul className="divide-y divide-[#253a56]/75">
                 {group.transactions.map((transaction) => {
                   const hasSelectedCategory = transaction.categoryId !== null;
+                  const hasTags = transaction.tags.length > 0;
                   const categoryPalette = getCategoryIconPalette(transaction.category?.color, 0.16);
                   return (
                     <li
@@ -112,7 +114,7 @@ export const TransactionsMobileList = memo(function TransactionsMobileList({
                           </div>
 
                           <div className="flex items-center gap-2">
-                            {transaction.tags.length > 0 ? (
+                            {hasTags ? (
                               <div className="flex flex-wrap gap-1">
                                 {transaction.tags.slice(0, 3).map((tag) => (
                                   <Badge className="rounded-md text-[10px]" key={`${transaction.id}-${tag}`} variant="secondary">
@@ -125,17 +127,31 @@ export const TransactionsMobileList = memo(function TransactionsMobileList({
                                   </Badge>
                                 ) : null}
                               </div>
-                            ) : (
-                              <span className="text-[11px] text-muted-foreground">No tags</span>
-                            )}
+                            ) : null}
                             <button
-                              aria-label={`Edit tags for transaction ${transaction.id}`}
-                              className="pointer-events-auto flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary"
+                              aria-label={
+                                hasTags
+                                  ? `Edit tags for transaction ${transaction.id}`
+                                  : `No tags. Add tags for transaction ${transaction.id}`
+                              }
+                              className={cn(
+                                "pointer-events-auto shrink-0 items-center rounded-full",
+                                hasTags
+                                  ? "flex size-4 justify-center bg-primary/20 text-primary"
+                                  : "inline-flex gap-1 border border-transparent bg-muted px-2 py-0.5 text-xs text-[10px] font-medium whitespace-nowrap text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                              )}
                               data-testid={`tx-mobile-tags-${transaction.id}`}
                               onClick={() => onEditTags(transaction)}
                               type="button"
                             >
-                              <PlusIcon aria-hidden className="size-3" />
+                              {hasTags ? (
+                                <PlusIcon aria-hidden className="size-3" />
+                              ) : (
+                                <>
+                                  <TagsIcon aria-hidden className="size-3" />
+                                  No tags
+                                </>
+                              )}
                             </button>
                           </div>
                         </div>

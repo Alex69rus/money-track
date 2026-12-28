@@ -37,6 +37,27 @@ const selectedCategoryWithoutIconTransaction: Transaction = {
 };
 
 describe("TransactionsMobileList", () => {
+  it("opens the tag picker from the empty tag chip without editing the transaction", () => {
+    const transaction = { ...uncategorizedTransaction, tags: [] };
+    const onEditTags = vi.fn();
+    const onEditTransaction = vi.fn();
+
+    render(
+      <TransactionsMobileList
+        onEditCategory={vi.fn()}
+        onEditTags={onEditTags}
+        onEditTransaction={onEditTransaction}
+        transactions={[transaction]}
+      />,
+    );
+
+    const chip = screen.getByRole("button", { name: "No tags. Add tags for transaction 77" });
+    expect(chip).toHaveTextContent("No tags");
+    fireEvent.click(chip);
+    expect(onEditTags).toHaveBeenCalledWith(transaction);
+    expect(onEditTransaction).not.toHaveBeenCalled();
+  });
+
   it("discloses tags beyond the three shown and reflects changed records", () => {
     const props = {
       onEditCategory: vi.fn(), onEditTags: vi.fn(), onEditTransaction: vi.fn(),

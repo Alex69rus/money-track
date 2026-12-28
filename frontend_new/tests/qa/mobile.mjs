@@ -744,7 +744,20 @@ async function runProfile(browser, profile, colorScheme, artifactDirectory, fron
       throw new Error("Primary bottom navigation was not restored after Telegram BackButton return.");
     }
 
-    await page.click('[data-testid="tx-mobile-tags-9001"]');
+    const emptyTagChip = page.locator('[data-testid="tx-mobile-row-9003"]').getByRole('button', { name: /No tags/i });
+    const tagBadge = page.locator('[data-testid="tx-mobile-row-9001"]').getByText('#commute', { exact: true });
+    const chipSize = await emptyTagChip.evaluate((element) => ({
+      height: element.getBoundingClientRect().height,
+      fontSize: getComputedStyle(element).fontSize,
+    }));
+    const badgeSize = await tagBadge.evaluate((element) => ({
+      height: element.getBoundingClientRect().height,
+      fontSize: getComputedStyle(element).fontSize,
+    }));
+    if (Math.abs(chipSize.height - badgeSize.height) > 1 || chipSize.fontSize !== badgeSize.fontSize) {
+      throw new Error(`Empty tag chip must match tag badge size: ${JSON.stringify({ chipSize, badgeSize })}`);
+    }
+    await emptyTagChip.tap();
     await page.waitForSelector('[data-testid="tx-tags-page"]', { timeout: 15000 });
     await assertThemeSurface(page, '[data-testid="tx-tags-page"]', THEME_PALETTES[colorScheme].canvas, "Tag selector canvas");
     await assertBelowTelegramTopInset(page, '[data-testid="tx-tags-search"]', "tag selector");
