@@ -334,8 +334,16 @@ jobs:
             check_frontend_revision() {
               origin_curl "${frontend_origin}/version.json?revision=${DEPLOY_SHA}" | grep -Fq "\"revision\":\"${DEPLOY_SHA}\""
             }
-            check_frontend_route() {
-              origin_curl "${frontend_origin}/transactions" | grep -Fq 'id="root"'
+            check_frontend_routes() {
+              local route response
+              for route in / /transactions; do
+                response="$(origin_curl --include "${frontend_origin}${route}")" || return 1
+                if ! grep -Fq 'id="root"' <<< "$response" ||
+                   ! grep -Eiq '^cache-control: no-store[[:space:]]*$' <<< "$response"; then
+                  echo "ERROR: ${route} must serve the frontend HTML with Cache-Control: no-store"
+                  return 1
+                fi
+              done
             }
             check_api_health() {
               origin_curl "${frontend_origin}/health" >/dev/null
@@ -361,7 +369,7 @@ jobs:
               echo "Frontend rolled back to $rollback_image"
             }
 
-            if ! wait_for check_frontend_revision || ! check_frontend_route; then
+            if ! wait_for check_frontend_revision || ! check_frontend_routes; then
               echo "ERROR: the expected frontend image failed verification; rolling it back"
               rollback_frontend || true
               exit 1

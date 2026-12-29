@@ -23,12 +23,14 @@ The frontend image is built with an empty `VITE_API_BASE_URL`. That is intention
 Every deployment uses `frontend-new:<full-commit-sha>`, creates `/version.json` with that revision, and verifies all of the following before succeeding:
 
 - the expected revision is served through HTTPS;
-- `/transactions` receives the SPA shell rather than a 404;
+- `/` and `/transactions` receive the SPA shell with `Cache-Control: no-store`;
 - `/health` succeeds through nginx;
 - the running `frontend` container uses the expected immutable image;
 - the default Telegram Web App menu button points to the production domain.
 
 Before replacing the frontend, the server saves `/opt/money-track/.env.prod.previous` and records the running frontend image digest. If the new frontend revision or route check fails, the workflow recreates only the `frontend` service with the saved `frontend-new` image.
+
+The HTML references the current Vite asset hashes. Nginx serves it with `Cache-Control: no-store` for both the launch URL and deep links so Telegram fetches the current entry point. Vite's hashed JavaScript and CSS files use a one-year immutable cache. Verify a cache-policy change by reopening the Mini App from the usual Telegram entry point, including after quitting Telegram on an affected iPhone.
 
 ## Nginx routing and restart order
 
